@@ -1,53 +1,46 @@
-🚗 Vehicle Counter Web App using YOLOv5, Flask, and OpenCV
+# Vehicle Counting — YOLOv5 Video Analytics
 
-A real-time web application that detects and counts vehicles from uploaded videos using the YOLOv5 object detection model. It classifies vehicles into two categories — `auto` (cars, motorcycles, vans) and `heavy` (buses, trucks) — and provides annotated video streams with bounding boxes.
+**Computer vision · Flask · OpenCV · PyTorch**
 
----
+A prototype that accepts uploaded video, detects vehicles with pretrained YOLOv5s and reports detection counts grouped into auto and heavy categories. It also exposes a sampled annotated video stream.
 
-## 🔍 Project Overview
+## Architecture
 
-This application allows users to upload a video file through a web interface, processes the video frame-by-frame using the YOLOv5 deep learning model, and returns:
+```mermaid
+flowchart TD
+ A[MP4 AVI MOV upload] --> B[Flask upload handler]
+ B --> C[OpenCV video capture]
+ C --> D[Every fifth frame]
+ D --> E[YOLOv5s inference]
+ E --> F[Class mapping]
+ F --> G[Detection totals]
+ C --> H[Every tenth frame]
+ H --> I[YOLO annotations]
+ I --> J[JPEG multipart stream]
+```
 
-- Real-time vehicle detection
-- Vehicle type classification (`auto` vs `heavy`)
-- Live annotated video feed
-- Summary of total vehicle counts
+## Implementation
 
----
+- Auto labels: car, motorcycle and van; heavy labels: truck and bus.
+- The processing function increments a counter for every matching detection on sampled frames.
+- The separate streaming function annotates sampled frames and encodes them as JPEG.
+- Model loading uses torch.hub with the Ultralytics YOLOv5 repository.
 
-## ✨ Features
+## Files
 
-- 📤 Upload videos in formats like `.mp4`, `.avi`, `.mov`
-- 🧠 Object detection using pretrained **YOLOv5s** model (via PyTorch Hub)
-- 🚘 Vehicle classification:
-  - `Auto`: car, motorcycle, van
-  - `Heavy`: truck, bus
-- 🖼️ Annotated video stream with labeled bounding boxes
-- 📊 Dashboard showing counts of detected vehicles
+- [vehicle_counter_app.py](vehicle_counter_app.py): Flask routes, detection and streaming.
+- [traffic_analysis.ipynb](traffic_analysis.ipynb): companion analysis.
 
----
+## Running and prerequisites
 
-## 🧰 Tech Stack
+Python, Flask, PyTorch, OpenCV and the YOLOv5 runtime dependencies are required. Model weights may need network access. The repository root does not contain the required templates/index.html and templates/results.html files. Restore these templates before attempting a full web application run.
 
-| Component     | Technology         |
-|---------------|--------------------|
-| Backend       | Python, Flask      |
-| Frontend      | HTML               |
-| Model         | YOLOv5s (Ultralytics) |
-| Video Handling| OpenCV             |
-| Deployment    | Localhost (Flask server) |
+```bash
+python vehicle_counter_app.py
+```
 
----
+## Limitations
 
-## 📁 Project Structure
+The counts are sampled frame detections, not unique vehicles: the same vehicle can be counted repeatedly. No tracking, line-crossing logic, accuracy benchmark or measured frame rate is established. The development server uses debug mode; it is not suitable for public deployment. Upload storage, filename collisions and route validation need further review. The application was not executed during this documentation update.
 
-vehicle_counter_app/
-│
-├── templates/
-│ ├── index.html # Upload page
-│ └── results.html # Results + video stream
-│
-├── uploads/ # Stores uploaded videos
-│
-├── vehicle_counter_app.py # Main Flask application
-└── README.md
+**Author:** [Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7)
