@@ -1,8 +1,22 @@
-# Vehicle Counting — YOLOv5 Video Analytics
+# FlowCount — YOLOv5 Video Analytics
 
 **Computer vision · Flask · OpenCV · PyTorch**
 
 A prototype that accepts uploaded video, detects vehicles with pretrained YOLOv5s and reports detection counts grouped into auto and heavy categories. It also exposes a sampled annotated video stream.
+
+## HTTP interface
+
+| Method and path | Input | Output |
+|---|---|---|
+| GET / | None | Upload page |
+| POST / | Multipart file field named file | HTML results with grouped totals |
+| GET /video_feed/&lt;filename&gt; | Saved filename | Multipart JPEG stream |
+
+No login guard is implemented. An empty filename redirects. The two missing templates prevent complete HTML responses. Use an isolated environment and review the Torch Hub dependency before import.
+
+For a 20-frame clip with the same car visible throughout, four sampled frames can contribute four detections of that car. A unique-vehicle benchmark needs identities or crossing annotations.
+
+Run `python -m unittest discover -s tests` for an offline label-mapping check. It extracts the pure function without loading model weights.
 
 ## Architecture
 
@@ -43,4 +57,4 @@ python vehicle_counter_app.py
 
 The counts are sampled frame detections, not unique vehicles: the same vehicle can be counted repeatedly. No tracking, line-crossing logic, accuracy benchmark or measured frame rate is established. The development server uses debug mode; it is not suitable for public deployment. Upload storage, filename collisions and route validation need further review. The application was not executed during this documentation update.
 
-**Author:** [Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7)
+[Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7) · [LinkedIn](https://www.linkedin.com/in/lokeshkannarajaram/) · [Portfolio](https://lokeshkanna7.github.io/Lokesh-kanna-rajaram/)
